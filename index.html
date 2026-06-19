@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gully Pizza - Interactive scroll-animated pizza assembly and menu.">
+  <title>Gully Pizza - Scroll Animation & Menu</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#d32f2f", // A rich pizza-sauce red
+            "background-light": "#fdfbf7", // Warm off-white
+            "background-dark": "#1a1a1a", // Deep charcoal
+            "surface-light": "#ffffff",
+            "surface-dark": "#2d2d2d",
+            "text-light": "#333333",
+            "text-muted-light": "#666666",
+            "text-dark": "#f5f5f5",
+            "text-muted-dark": "#aaaaaa"
+          },
+          fontFamily: {
+            display: ["'Playfair Display'", "serif"],
+            sans: ["'Inter'", "sans-serif"],
+          },
+          borderRadius: {
+            DEFAULT: "0.5rem",
+            'xl': "1rem",
+            '2xl': "1.5rem"
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    h1, h2, h3, h4, h5, h6, .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    .bg-grid-pattern {
+      background-image: radial-gradient(circle, #000 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Transparent Navigation Bar -->
+  <nav id="main-nav" class="fixed top-0 left-0 w-full z-50 transition-all duration-300" style="background: rgba(0,0,0,0.15); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <!-- Logo -->
+        <a href="#top" class="font-display text-2xl font-bold text-white tracking-tight hover:text-primary transition-colors">
+          Gully Pizza
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="#top" class="nav-link text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase">Home</a>
+          <a href="#craft" class="nav-link text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase">Our Craft</a>
+          <a href="#specials" class="nav-link text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase">Specials</a>
+          <a href="#club" class="nav-link text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase">Join the Club</a>
+        </div>
+
+        <!-- Order CTA -->
+        <a href="#specials" class="bg-primary hover:bg-red-700 text-white px-6 py-2.5 rounded-full font-semibold transition-all shadow-md hover:shadow-lg text-sm tracking-wide">
+          Order Now
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden text-white focus:outline-none">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="md:hidden hidden pb-6 space-y-3">
+        <a href="#top" class="block text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase py-2">Home</a>
+        <a href="#craft" class="block text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase py-2">Our Craft</a>
+        <a href="#specials" class="block text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase py-2">Specials</a>
+        <a href="#club" class="block text-white/90 hover:text-primary font-medium transition-colors text-sm tracking-wide uppercase py-2">Join the Club</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Anchor for scrolling to top -->
+  <div id="top"></div>
+
+  <!-- Premium Preloader Screen -->
+  <div id="preloader">
+    <div class="loader-logo">
+      GULLY<span>PIZZA</span>
+    </div>
+    <div class="loader-track">
+      <div class="loader-bar"></div>
+    </div>
+    <div class="loader-text">Baking Gully Pizza: 0%</div>
+  </div>
+
+  <!-- Sticky Background Canvas Container -->
+  <div class="canvas-container">
+    <canvas id="pizza-canvas"></canvas>
+    <div class="canvas-overlay"></div>
+    
+    <!-- Hero Text Overlay (Fades out on scroll) -->
+    <div id="hero-text-overlay" class="absolute inset-0 flex flex-col justify-center items-center text-center z-10 px-4 transition-opacity duration-150 pointer-events-none">
+      <h1 class="text-6xl sm:text-7xl lg:text-8xl font-bold font-display text-white tracking-tight mb-6 drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+        Gully Pizza
+      </h1>
+      <p class="text-xl sm:text-2xl lg:text-3xl font-display text-gray-200 max-w-3xl font-light drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+        From the Gully to Your Table – Fresh, Hot, and Loaded!
+      </p>
+    </div>
+  </div>
+
+  <!-- Scroll Spacer to enable scrolling -->
+  <div class="scroll-spacer"></div>
+
+  <!-- Content Sections below the scroll animation -->
+  <div class="relative z-20 bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans">
+    
+    <!-- Our Craft Section -->
+    <section class="py-24 bg-surface-light dark:bg-surface-dark" id="craft">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-2 gap-16 lg:gap-24 items-center">
+          <div class="order-2 md:order-1 relative rounded-[2rem] overflow-hidden shadow-2xl aspect-[4/5] group">
+            <img alt="Chef preparing artisanal pizza dough" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9_E8MuDaKfoJexboRJKz4HiAYG8kr5ySVTcqLxDgQbOcFK-Lqu0F1GyfbivG3kOt5-i4426tzyKbTaDU6xIE0Q1p02gupIhHPGQqZd5M_-31FCW7jTEBuB07NAIttATmqbOY_ETZ7w5v0_KCcMm4Yl8fe5bSnS6rrb2-ovpgsY6ti2cJBKH8qYfAjcgH-E9we_n4nbd7LIe5ahSpV6X9FAHp6h1RTvXcPqIVLTGHE87eG0oXK5UyHVn15-joMP1iipzM8Xv-oJ4wz">
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500"></div>
+          </div>
+          <div class="order-1 md:order-2 space-y-8">
+            <div>
+              <span class="text-primary font-bold tracking-widest uppercase text-sm mb-4 block flex items-center gap-2">
+                <span class="w-8 h-px bg-primary inline-block"></span> Our Craft
+              </span>
+              <h2 class="font-display text-4xl sm:text-5xl font-bold text-text-light dark:text-text-dark leading-tight">
+                Artisanal Process, <br><span class="italic text-gray-400 dark:text-gray-500 font-light">Locally Sourced</span>
+              </h2>
+            </div>
+            <p class="text-lg text-text-muted-light dark:text-text-muted-dark leading-relaxed">
+              At Gully Pizza, we believe that great pizza starts with great ingredients and time-honored techniques. Our dough is hand-stretched and fermented slowly to develop a complex flavor and light, airy crust.
+            </p>
+            <p class="text-lg text-text-muted-light dark:text-text-muted-dark leading-relaxed">
+              We partner with local farmers to source the freshest organic produce and premium cheeses, ensuring every bite is a celebration of quality.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6 border-t border-gray-200 dark:border-gray-800">
+              <div class="flex items-start gap-4">
+                <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-2xl text-orange-600 dark:text-orange-400 shrink-0">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-text-light dark:text-text-dark text-lg mb-1">Wood-Fired</h4>
+                  <p class="text-sm text-text-muted-light dark:text-text-muted-dark leading-relaxed">Baked at 900°F for the perfect leopard-spotted char.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-2xl text-green-600 dark:text-green-400 shrink-0">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-text-light dark:text-text-dark text-lg mb-1">Fresh Ingredients</h4>
+                  <p class="text-sm text-text-muted-light dark:text-text-muted-dark leading-relaxed">Sourced daily from local farmers' markets.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chef's Specials Section -->
+    <section class="py-24" id="specials">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+          <div class="max-w-2xl">
+            <span class="text-primary font-bold tracking-widest uppercase text-sm mb-4 block flex items-center gap-2">
+              <span class="w-8 h-px bg-primary inline-block"></span> Menu Highlights
+            </span>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold text-text-light dark:text-text-dark">Chef's Specials</h2>
+          </div>
+          <p class="text-lg text-text-muted-light dark:text-text-muted-dark max-w-md">Explore our curated selection of artisanal pizzas, crafted to excite your palate.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="bg-surface-light dark:bg-surface-dark rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group border border-gray-100 dark:border-gray-800 relative">
+            <div class="absolute top-4 right-4 z-10 bg-white/90 dark:bg-black/90 backdrop-blur text-primary font-bold px-4 py-2 rounded-full shadow-lg">
+              $22
+            </div>
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <img alt="Truffle Mushroom Pizza" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBskRX6_IpEl9wVlcIFRC6I3A424cO--FZT4U7phithtdreHmh8PazKHVkE2r-Y3zzy7gN0EDbePsPO480o_X8aa7vMkF3On_ydWyzQYVMdZxuMKzou_JjnFx9nB-qv0HdtyKZLeLuuZ9Xu2hjK-kyT7h4n0SEpfNJ9kk1sZWwdaOeQBSKnTPOdjbkb2cZ4kk7aSEQbbuZ3KOjlr1l6M1KaPTyEMbPNIAxB77GZ2zPb_o1-bNR3ftL8lGqtLPgYFokJ8P8v8B6xT9j8">
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-3 group-hover:text-primary transition-colors">Truffle Mushroom</h3>
+              <p class="text-text-muted-light dark:text-text-muted-dark mb-8 line-clamp-3">Earthy wild mushrooms, roasted garlic cream sauce, caramelized onions, and a drizzle of white truffle oil.</p>
+              <button class="w-full py-4 bg-gray-50 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md">
+                <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+                Quick Add
+              </button>
+            </div>
+          </div>
+          <div class="bg-surface-light dark:bg-surface-dark rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group border border-gray-100 dark:border-gray-800 relative">
+            <div class="absolute top-4 right-4 z-10 bg-white/90 dark:bg-black/90 backdrop-blur text-primary font-bold px-4 py-2 rounded-full shadow-lg">
+              $20
+            </div>
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <img alt="Spicy Pepperoni Pizza" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4yUP9TwIlToRBV8J1FAkdrsE2g8oMBWXx9tv06Z5jFseRU5uUUAfvHBVZlxFX0gAq6Q2NnAaRovSn3_DuQrqYfaU0Sx_hzNxue4G4bnS8LhNk9MPv6OgO6-irNeLpWcbrpsKLHX5hxpSUYada-EIZShNJjsroG-V16slUXNz8nDnmgR-POp06SBOn2V6lo90Lonp-huGoad8G4qujVcGm6eNMpQBpZwIi15Yk91s0oQGLHnC_kGeVIjNovKTT-Ym0M_W2SbXHiMlw">
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-3 group-hover:text-primary transition-colors">Spicy Pepperoni</h3>
+              <p class="text-text-muted-light dark:text-text-muted-dark mb-8 line-clamp-3">Cupping pepperoni, fresh mozzarella, San Marzano tomatoes, and finished with a hot honey drizzle.</p>
+              <button class="w-full py-4 bg-gray-50 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md">
+                <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+                Quick Add
+              </button>
+            </div>
+          </div>
+          <div class="bg-surface-light dark:bg-surface-dark rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 group border border-gray-100 dark:border-gray-800 relative">
+            <div class="absolute top-4 right-4 z-10 bg-white/90 dark:bg-black/90 backdrop-blur text-primary font-bold px-4 py-2 rounded-full shadow-lg">
+              $19
+            </div>
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <img alt="Garden Pesto Pizza" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1nEALlaNNy_RO774vZlgYW3O5K-tOZNj3k22krIjcwilZWrwrITzeOffUF0VIR1StDNs4cK5tRXeiDQGidUn4fDa12i1hVj0pIQzrSPatqlSOxS5ugiTy8lYGGK4vIC585s77IaSC-JId7TLB9utJahuqaxxQvAOHQ31nec12g6C1lCo8d-RLxtePVIU4tXry6JhzqjqwYRAFhJP5Cr4Tm7rxmSaUwCVXDszHMUWmSaOwhPB2WgF0nQGBLZ0GkH-qCTmwZ6TrN4v9">
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300"></div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-display text-2xl font-bold text-text-light dark:text-text-dark mb-3 group-hover:text-primary transition-colors">Garden Pesto</h3>
+              <p class="text-text-muted-light dark:text-text-muted-dark mb-8 line-clamp-3">House-made basil pesto base, roasted cherry tomatoes, artichoke hearts, and fresh spinach.</p>
+              <button class="w-full py-4 bg-gray-50 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 group-hover:shadow-md">
+                <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+                Quick Add
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-20 bg-surface-light dark:bg-surface-dark border-y border-gray-200 dark:border-gray-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span class="material-symbols-outlined text-4xl text-primary/40 mb-6">format_quote</span>
+        <p class="font-display text-2xl sm:text-3xl lg:text-4xl leading-relaxed text-text-light dark:text-text-dark font-medium mb-8">
+          "Honestly, the best pizza I've had outside of Naples. The crust is absolute perfection and you can taste the quality in every single ingredient."
+        </p>
+        <div class="flex items-center justify-center gap-4">
+          <img alt="Customer Avatar" class="w-12 h-12 rounded-full border-2 border-primary" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlme11LNLPfNxFbSqgnI_H5wQdmLCKbBKza_xDsLabBcgvoRL1CxPKlVIQxa9MdJtrRmED_FrzrkY_odjaG-NKWz7nPzQ7iPDYrnhO5V14nif0iBrSL04XXgxFMHyqLBaqTTVryxpYwX7aQIARGT6YhpYFi16V7aIvfR2PayrFRWTmjKkrpl7oKzWwvEOTvOT0_PzEN8-XgKl7DEfHuJUXBhee9U41TJCt5WDt0JH0O8A11ZjGKaDd47Tby102sK5VAp6HUQfjVh7x">
+          <div class="text-left">
+            <p class="font-bold text-text-light dark:text-text-dark">Sarah Jenkins</p>
+            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">Local Food Critic</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Join the Club Section -->
+    <section class="py-24 relative overflow-hidden bg-gray-50/50 dark:bg-black/20 bg-grid-pattern opacity-90" id="club">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center bg-white dark:bg-surface-dark p-12 md:p-20 rounded-[3rem] shadow-xl border border-gray-100 dark:border-gray-800">
+        <h2 class="font-display text-4xl sm:text-5xl font-bold text-text-light dark:text-text-dark mb-4">Join the Pizza Club</h2>
+        <p class="text-lg text-text-muted-light dark:text-text-muted-dark mb-10 max-w-xl mx-auto">Subscribe to get exclusive offers, new menu alerts, and 10% off your first order.</p>
+        <form class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+          <input class="flex-1 px-8 py-5 rounded-full border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-text-light dark:text-text-dark focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder-gray-400 dark:placeholder-gray-500 text-lg" placeholder="Enter your email address" required="" type="email">
+          <button class="bg-primary hover:bg-red-700 text-white px-10 py-5 rounded-full font-bold text-lg transition-colors shadow-lg hover:shadow-xl shrink-0" type="submit">
+            Subscribe
+          </button>
+        </form>
+        <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-8 flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-sm">lock</span>
+          We respect your privacy. No spam ever.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-background-light dark:bg-background-dark border-t border-gray-200 dark:border-gray-800 py-12 text-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h3 class="font-display text-2xl font-bold text-primary mb-4">Gully Pizza</h3>
+        <p class="text-text-muted-light dark:text-text-muted-dark mb-6">Crafting the perfect slice, every time.</p>
+        <div class="flex justify-center space-x-6 mb-8">
+          <a class="text-gray-400 hover:text-primary transition-colors" href="#"><span class="sr-only">Instagram</span><svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path clip-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 0 010-2.4z" fill-rule="evenodd"></path></svg></a>
+          <a class="text-gray-400 hover:text-primary transition-colors" href="#"><span class="sr-only">Facebook</span><svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path></svg></a>
+        </div>
+        <p class="text-sm text-text-muted-light dark:text-text-muted-dark">© 2024 Gully Pizza. All rights reserved.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
